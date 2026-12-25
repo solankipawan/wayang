@@ -54,12 +54,16 @@ public class AggregateGetResult implements FunctionDescriptor.SerializableFuncti
                                 .mapToObj(i -> aggregateKindList.get(i).equals(SqlKind.AVG)
                                                 ? record.getDouble(i + aggregateCallOffset)
                                                                 / record.getDouble(recordSize - 1)
-                                                : record.getField(i + aggregateCallOffset))
+                                                : getResult(record.getField(i + aggregateCallOffset)))
                                 .toArray();
 
                 final Object[] combinedFields = Stream.concat(Arrays.stream(fields), Arrays.stream(aggregateCallFields))
                                 .toArray();
 
                 return new Record(combinedFields);
+        }
+
+        private static Object getResult(final Object field) {
+                return field instanceof DistinctValues ? ((DistinctValues) field).count() : field;
         }
 }

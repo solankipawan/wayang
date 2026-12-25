@@ -105,7 +105,8 @@ public class WayangAggregateVisitor extends WayangRelNodeVisitor<WayangAggregate
             final String[] reductionStatements = new String[reductionFunctions.size()];
 
             for (int i = 0; i < reductionStatements.length; i++) {
-                reductionStatements[i] = reductionFunctions.get(i) + "(" + fields.get(i) + ") AS " + aliases.get(i);
+                reductionStatements[i] = reductionFunctions.get(i) + (aggregateCalls.get(i).isDistinct() ? "(DISTINCT " : "(")
+                        + fields.get(i) + ") AS " + aliases.get(i);
             }
 
             aggregateOperator = new GlobalReduceOperator<>(

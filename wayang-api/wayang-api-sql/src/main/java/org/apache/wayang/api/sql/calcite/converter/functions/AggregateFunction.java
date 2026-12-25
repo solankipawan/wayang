@@ -66,6 +66,10 @@ public class AggregateFunction
                             SqlFunctions::greatest, SqlFunctions::greatest, SqlFunctions::greatest);
                     break;
                 case COUNT:
+                    if (field1 instanceof DistinctValues) {
+                        resValues[counter] = ((DistinctValues) field1).merge((DistinctValues) field2);
+                        break;
+                    }
                     // since aggregates inject an extra column for counting before,
                     // see AggregateAddCols. the column we operate on are integer counts,
                     // which means we can eagerly get the fields as integers and simply sum

@@ -126,6 +126,18 @@ class SqlGroupByCubeTest {
     }
 
     @Test
+    void cubeCountDistinct() throws Exception {
+        final List<List<Object>> result = executeOnJava(
+                "SELECT REGION, COUNT(DISTINCT PRODUCT) FROM fs.exampleCube GROUP BY CUBE(REGION)");
+
+        assertSameMultiset(Arrays.asList(
+                row("EU", 2),
+                row("US", 1),
+                row(null, 2)
+        ), result);
+    }
+
+    @Test
     void cubeCountOverTwoColumns() throws Exception {
         final List<List<Object>> result = executeOnJava(
                 "SELECT REGION, PRODUCT, COUNT(*) FROM fs.exampleCube GROUP BY CUBE(REGION, PRODUCT)");

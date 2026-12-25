@@ -28,9 +28,11 @@ import org.apache.wayang.core.function.FunctionDescriptor;
 
 public class AggregateAddCols implements FunctionDescriptor.SerializableFunction<Record, Record> {
     final List<Tuple2<SqlKind, List<Integer>>> aggregateCalls;
+    private final List<Boolean> distinctFlags;
 
     public AggregateAddCols(final List<AggregateCall> aggregateCalls) {
         this.aggregateCalls = aggregateCalls.stream().map(call -> new Tuple2<>(call.getAggregation().getKind(), call.getArgList())).collect(Collectors.toList());
+        this.distinctFlags = aggregateCalls.stream().map(AggregateCall::isDistinct).collect(Collectors.toList());
     }
 
     @Override
@@ -50,7 +52,7 @@ public class AggregateAddCols implements FunctionDescriptor.SerializableFunction
 
             switch (kind) {
                 case COUNT:
-                    resValues[i] = 1;
+                    resValues[i] = distinctFlags.get(i - l) ? DistinctValues.of(record, argList) : 1;
                     break;
                 default:
                     resValues[i] = record.getField(argList.get(0));

@@ -832,6 +832,26 @@ class SqlToWayangRelTest {
     }
 
     @Test
+    void countDistinctIgnoresDuplicates() throws Exception {
+        final SqlContext sqlContext = this.createSqlContext("/data/exampleSmallA.csv");
+        final Tuple2<Collection<Record>, WayangPlan> t = this.buildCollectorAndWayangPlan(sqlContext,
+                "SELECT COUNT(DISTINCT COLA) FROM fs.exampleSmallA");
+        sqlContext.execute(t.field1);
+
+        assertEquals(List.of(new Record(1)), List.copyOf(t.field0));
+    }
+
+    @Test
+    void countDistinctPerGroup() throws Exception {
+        final SqlContext sqlContext = this.createSqlContext("/data/exampleInt.csv");
+        final Tuple2<Collection<Record>, WayangPlan> t = this.buildCollectorAndWayangPlan(sqlContext,
+                "SELECT exampleInt.NAMEC, COUNT(DISTINCT exampleInt.NAMEB), COUNT(exampleInt.NAMEB) FROM fs.exampleInt GROUP BY exampleInt.NAMEC");
+        sqlContext.execute(t.field1);
+
+        assertEquals(List.of(new Record(1, 2, 3)), List.copyOf(t.field0));
+    }
+
+    @Test
     void sqlApiMultiConditionJoinGeneratesJdbcSql() throws Exception {
         final JavaTypeFactoryImpl typeFactory = new JavaTypeFactoryImpl();
         final RexBuilder rexBuilder = new RexBuilder(typeFactory);
